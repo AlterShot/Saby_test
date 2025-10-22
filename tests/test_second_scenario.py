@@ -2,7 +2,7 @@ def test_region_change(open_web_page, saby_page_fix):
     logger = saby_page_fix.logger
 
     logger.info(f"\u27A1 Шаг 1. Открытие меню 'Контакты'")
-    saby_page_fix.open_contact_menu()
+    saby_page_fix.expand_contact_triangle()
 
     logger.info(f"\u27A1 Шаг 2. Переход на страницу регионов")
     saby_page_fix.open_regional_menu()
@@ -16,7 +16,7 @@ def test_region_change(open_web_page, saby_page_fix):
 
     logger.info(f"\u27A1 Шаг 5. Открытие меню выбора региона")
     old_url = saby_page_fix.get_page_url()
-    saby_page_fix.open_region_menu()
+    saby_page_fix.open_region_choice_menu()
 
     logger.info(f"\u27A1 Шаг 6. Выбор Камчатского края")
     saby_page_fix.choose_kamchatka()

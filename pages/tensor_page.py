@@ -14,19 +14,23 @@ class TensorPage(BasePage):
     IMAGES_BLOCK = f"{WORK_BLOCK}//div[@class='s-Grid-container']//img"
     POWER_BLOCK_TEXT = "//div[@class='tensor_ru-Index__block4-bg']//p[contains(text(), 'Сила')]"
 
-    def __init__(self, driver, logger=None):
+    def __init__(self, driver, logger=None) -> None:
         super().__init__(driver, logger)
 
-    def see_strength_info_block(self):
+    def scroll_to_strength_info_block(self) -> None:
+        """Прокручивает страницу до блока 'Сила в людях'"""
         self.scroll_to_element(By.XPATH, self.DETAILS_BUTTON)
 
-    def open_info_block(self):
+    def open_more_info_block(self) -> None:
+        """Нажимает на кнопку 'Подробнее'"""
         self.click_button(By.XPATH, self.DETAILS_BUTTON)
 
-    def scroll_to_images(self):
+    def scroll_to_images(self) -> None:
+        """Прокручивает страницу до искомых изображений"""
         self.scroll_to_element(By.XPATH, self.IMAGES_BLOCK)
 
-    def wait_strength_block_visible(self):
+    def wait_strength_block_visible(self) -> None:
+        """Ждет, пока блок 'Силы в людях' не станет видимым"""
         try:
             WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located((By.XPATH, self.DETAILS_BUTTON)))
         except TimeoutException:
@@ -34,33 +38,21 @@ class TensorPage(BasePage):
             self.logger.error(msg)
             raise TimeoutException(msg)
 
-    def get_strength_text(self):
+    def get_strength_text(self) -> str:
         try:
             strength_text = self.wait_for_visibility(By.XPATH, self.POWER_BLOCK_TEXT, timeout=20)
-            if strength_text:
-                return strength_text.text
         except StaleElementReferenceException:
             strength_text = self.wait_for_visibility(By.XPATH, self.POWER_BLOCK_TEXT, timeout=20)
-            if strength_text:
-                return strength_text.text
-            else:
-                msg = f"Не удалось найти {self.POWER_BLOCK_TEXT}"
-                self.logger.error(msg)
-                raise ValueError(msg)
         except Exception as e:
             self.logger.error(f"Ошибка при поиске: {e}")
             raise
+        return strength_text.text
 
-    def check_images(self):
+    def get_image_sizes(self) -> tuple[list, list]:
+        """Собирает изображения, получает их длину и ширину"""
         self.scroll_to_images()
         images = self.driver.find_elements(By.XPATH, self.IMAGES_BLOCK)
-        widths = []
-        heights = []
-        for img in images:
-            width = img.get_attribute('width')
-            height = img.get_attribute('height')
-            widths.append(width)
-            heights.append(height)
-
+        widths = [img.get_attribute('width') for img in images]
+        heights = [img.get_attribute('height') for img in images]
         self.logger.debug(f"Обнаружено изображений: {len(images)}")
         return widths, heights
